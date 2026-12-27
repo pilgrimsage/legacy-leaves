@@ -1,0 +1,157 @@
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background:
+        radial-gradient(ellipse at 5% 10%, #e8eddd, transparent 60%), #faf7ef;
+    color: #183e31;
+    font: 16px/1.5 system-ui;
+    min-height: 100vh;
+    overflow-wrap: anywhere;
+}
+header,
+article,
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+header {
+    padding: 22px 6%;
+    border-bottom: 1px solid #21483322;
+}
+a {
+    color: #225640;
+    text-underline-offset: 4px;
+}
+.brand,
+h1,
+h2 {
+    font:
+        normal 28px/1.08 Georgia,
+        serif;
+    text-decoration: none;
+    letter-spacing: -0.03em;
+}
+main {
+    max-width: 1120px;
+    margin: clamp(40px, 8vh, 100px) auto;
+    padding: 0 6% 48px;
+}
+section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 40%);
+    gap: 7%;
+    align-items: start;
+    margin-top: 34px;
+}
+.auth {
+    align-items: center;
+    min-height: 56vh;
+}
+h1 {
+    font-size: clamp(44px, 6vw, 78px);
+    margin: 18px 0;
+}
+h2 {
+    margin: 0;
+}
+p {
+    max-width: 38ch;
+    color: #4e6359;
+    font-size: 18px;
+}
+small {
+    color: #8a4b24;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font: bold 12px system-ui;
+}
+form,
+.card {
+    display: grid;
+    gap: 18px;
+    background: #fffefa;
+    padding: clamp(20px, 3vw, 36px);
+    border: 1px solid #deded0;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px #223b2608;
+}
+.card {
+    margin-bottom: 16px;
+    text-decoration: none;
+    gap: 8px;
+}
+.card:hover {
+    border-color: #37745c;
+}
+.card p {
+    margin: 0;
+}
+article {
+    padding: 20px 0;
+    border-bottom: 1px solid #d5dacd;
+}
+label,
+form a,
+.plain {
+    font-size: 14px;
+}
+input,
+textarea,
+button {
+    font: inherit;
+    font-size: 16px;
+    padding: 12px;
+    border: 1px solid #bbc7be;
+    border-radius: 8px;
+}
+input,
+textarea {
+    width: 100%;
+    margin-top: 5px;
+    color: inherit;
+    display: block;
+}
+button {
+    cursor: pointer;
+    background: #225640;
+    color: white;
+    border: 0;
+    font-weight: 600;
+}
+button:hover {
+    background: #163b2c;
+}
+button:disabled {
+    opacity: 0.6;
+}
+.plain,
+.plain:hover {
+    color: inherit;
+    background: none;
+    padding: 0;
+}
+[role="alert"] {
+    color: #9f3620;
+}
+@media (max-width: 740px) {
+    section {
+        grid-template-columns: 100%;
+        gap: 26px;
+    }
+    .brand {
+        font-size: 23px;
+    }
+    main {
+        margin-top: 30px;
+    }
+    .auth h1 br {
+        display: none;
+    }
+    .auth h1 br:after {
+        content: " ";
+    }
+}
