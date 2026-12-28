@@ -1,6 +1,18 @@
 # Legacy Leaves
 
-A private family archive built with Laravel 13, Inertia, Vue 3 and TypeScript. Each account owns independent trees. The first release supports registration, sign-in, sign-out, creating trees and recording names and optional birth years. The interactive tree supports parent, child and spouse links. Choose a profile to edit its biography and private portrait. Drag nodes to explore, use the controls to zoom or fit the tree, and select Connect to link existing members. The automatic layout resets after data changes. Books are future work.
+A private family archive built with Laravel 13, Inertia, Vue 3 and TypeScript. Each account owns independent trees. The first release supports registration, sign-in, sign-out, creating trees and recording names and optional birth years. The interactive tree supports parent, child and spouse links. Choose a profile to edit its biography and private portrait. Drag nodes to explore, use the controls to zoom or fit the tree, and select Connect to link existing members. The automatic layout resets after data changes. Open Family history to build a timeline or select Profile beside a member for their individual history.
+
+## Family history
+
+Use Add entry for births, marriages, deaths, historical events and stories. Dates accept YYYY or YYYY-MM-DD. Stories can be undated. A marriage record appears on both profiles and leaves relationship links unchanged. A birth record sets the profile birth year. Correct that year by editing the record. If you delete a birth record, the profile retains the year and you can edit it independently.
+
+Attach up to five JPEG, PNG, WebP or PDF files per save, each up to 5 MB. The gallery displays images and offers PDF downloads. Access requires the tree owner's session. Deleting an entry removes its attachments from private storage.
+
+Choose Include in the legacy book on each desired entry, then open Book from Family history for the entire tree or from an individual profile for that person. The chronological print preview includes selected text and photos. Use Print or save PDF in a supported browser. Attached PDF documents remain separate. No public sharing links are created.
+
+## Upgrading from Phase 2
+
+Back up the database and storage/app/private. Install locked dependencies, build frontend assets with npm ci and npm run build, run php artisan migrate --force and refresh any Laravel caches. To support five simultaneous uploads, allow upload_max_filesize of at least 5M, post_max_size of at least 30M and max_file_uploads of at least 5. Check the web server request size limit too.
 
 ## Relationship assistant
 

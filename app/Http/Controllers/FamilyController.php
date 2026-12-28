@@ -23,6 +23,14 @@ class FamilyController extends Controller
             'photo' => 'nullable|file|image|mimes:jpeg,png,webp|max:3072|dimensions:max_width=5000,max_height=5000',
             'remove' => 'boolean',
         ]);
+        $dates = $family->memories()->where('person_id', $person)->whereIn('kind', ['birth', 'death'])->pluck('occurred', 'kind');
+        $year = $data['birth_year'] ?? null;
+        if (isset($dates['birth']) && (int) substr($dates['birth'], 0, 4) !== (int) $year) {
+            throw ValidationException::withMessages(['birth_year' => 'Edit the birth record in Family history first.']);
+        }
+        if (isset($dates['death']) && $year > (int) substr($dates['death'], 0, 4)) {
+            throw ValidationException::withMessages(['birth_year' => 'Birth cannot follow death.']);
+        }
         $path = $request->file('photo')?->store('portraits', 'local');
         abort_if($path === false, 500);
         $old = $member->photo;

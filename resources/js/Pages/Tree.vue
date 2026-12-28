@@ -87,6 +87,9 @@ function label(id: number) {
     <Head :title="tree.name" />
     <Link href="/trees">← My family trees</Link>
     <h1>{{ tree.name }}</h1>
+    <div style="margin-bottom: 20px">
+        <Link :href="base + '/history'">Family history →</Link>
+    </div>
     <p v-if="tree.description">{{ tree.description }}</p>
     <template v-if="tree.people.length">
         <FamilyMap :tree="tree" @edit="edit" />
@@ -105,6 +108,7 @@ function label(id: number) {
                     {{ label(p.id) }}</button><span v-if="p.birth_year"
                     >Born {{ p.birth_year }}</span
                 >
+                <Link :href="base + '/people/' + p.id">Profile</Link>
             </article>
             <div v-if="tree.links.length" class="links">
                 <small>Relationships</small>
