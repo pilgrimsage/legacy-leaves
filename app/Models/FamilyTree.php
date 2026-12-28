@@ -9,6 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'description'])]
 class FamilyTree extends Model
 {
+    protected $hidden = ['book'];
+
+    protected function casts(): array
+    {
+        return ['book' => 'array'];
+    }
+
     public function memories(): HasMany
     {
         return $this->hasMany(Memory::class);

@@ -160,6 +160,7 @@ function printBook() {
         </div>
     </div>
     <nav class="toolbar">
+        <Link v-if="!member" :href="base + '/book'">Book Studio</Link>
         <button
             v-for="t in tabs"
             :key="t"
