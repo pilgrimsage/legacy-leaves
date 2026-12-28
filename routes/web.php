@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TreeController;
 use Illuminate\Support\Facades\Route;
@@ -17,4 +18,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/trees', [TreeController::class, 'store']);
     Route::get('/trees/{tree}', [TreeController::class, 'show'])->whereNumber('tree')->name('tree');
     Route::post('/trees/{tree}/people', [TreeController::class, 'addPerson'])->whereNumber('tree');
+});
+
+Route::middleware('auth')->prefix('trees/{tree}')->whereNumber('tree')->controller(FamilyController::class)->group(function () {
+    Route::post('people/{person}', 'profile')->whereNumber('person');
+    Route::get('people/{person}/photo', 'photo')->whereNumber('person');
+    Route::post('links', 'connect');
+    Route::delete('links/{link}', 'unlink')->whereNumber('link');
+    Route::post('preview', 'preview')->middleware('throttle:15,1');
+    Route::delete('preview', 'cancel');
+    Route::post('confirm', 'confirm');
 });

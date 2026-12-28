@@ -1,6 +1,16 @@
 # Legacy Leaves
 
-A private family archive built with Laravel 13, Inertia, Vue 3 and TypeScript. Each account owns independent trees. The first release supports registration, sign-in, sign-out, creating trees and recording names and optional birth years. Relationships, graph views, AI proposals and books are future work.
+A private family archive built with Laravel 13, Inertia, Vue 3 and TypeScript. Each account owns independent trees. The first release supports registration, sign-in, sign-out, creating trees and recording names and optional birth years. The interactive tree supports parent, child and spouse links. Choose a profile to edit its biography and private portrait. Drag nodes to explore, use the controls to zoom or fit the tree, and select Connect to link existing members. The automatic layout resets after data changes. Books are future work.
+
+## Relationship assistant
+
+Local mode understands single sentences such as “Mira is the mother of Arun”. No external service is needed. Preview shows existing records and new people separately. Confirm within ten minutes to apply the proposal. Cancel discards it. For duplicate names, use Connect and choose the member IDs.
+
+To enable external AI, set FAMILY_AI_ENDPOINT to a trusted HTTPS chat completions URL, FAMILY_AI_MODEL to its model identifier and FAMILY_AI_KEY to a server-side secret. The provider must accept JSON object response mode. Preview sends the entered sentence to that provider. Keep these settings empty for local parsing. No credentials belong in Git.
+
+## Upgrading from Phase 1
+
+Back up the database and private storage, install locked dependencies, run the production frontend build and apply migrations. Preserve storage/app/private across releases. For portrait uploads set upload_max_filesize to at least 3 MB and post_max_size above 3 MB.
 
 ## Local development
 
