@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FamilyController;
+use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TreeController;
 use Illuminate\Support\Facades\Route;
@@ -28,4 +29,12 @@ Route::middleware('auth')->prefix('trees/{tree}')->whereNumber('tree')->controll
     Route::post('preview', 'preview')->middleware('throttle:15,1');
     Route::delete('preview', 'cancel');
     Route::post('confirm', 'confirm');
+});
+
+Route::middleware('auth')->prefix('trees/{tree}')->whereNumber('tree')->controller(HistoryController::class)->group(function () {
+    Route::get('history', 'show');
+    Route::get('people/{person}', 'show')->whereNumber('person');
+    Route::post('history/{memory?}', 'save')->whereNumber('memory');
+    Route::get('history/{memory}/files/{file}', 'file')->whereNumber(['memory', 'file']);
+    Route::delete('history/{memory}/{file?}', 'remove')->whereNumber(['memory', 'file']);
 });
