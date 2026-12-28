@@ -72,10 +72,23 @@ Run the application behind HTTPS with the document root set to public/. Use PHP 
 
 The /admin page provides account search, usage, plan changes, suspension and a paginated audit log. Administrator access does not grant access to other users’ private trees. Suspension and password reset remove database sessions. The audit log records account activity, role and plan changes, and model changes using identifiers and action names.
 
-Plans are assigned manually. No payment gateway, recurring billing or automatic renewals are configured. Adjust config/plans.php and rebuild the configuration cache to change allowances. Starter defaults to 3 trees, 300 people and 100 MiB. Family defaults to 20 trees, 5,000 people and 2,048 MiB. Storage counts portraits and history attachments. Downgrades keep existing content and prevent new usage beyond the limits.
+Administrators can assign plans manually. For optional sandbox payments see Phase 6 below. Adjust config/plans.php and rebuild the configuration cache to change allowances. Starter defaults to 3 trees, 300 people and 100 MiB. Family defaults to 20 trees, 5,000 people and 2,048 MiB. Storage counts portraits and history attachments. Downgrades keep existing content and prevent new usage beyond the limits.
 
 ### Backup and disaster recovery
 
 Use a maintenance window with web and background writes paused. Run php artisan leaves:backup archive_20261228 with a unique name. Copy the entire storage/backups/archive_20261228 directory to private off-host storage. Preserve APP_KEY separately. An archive is complete only after the command succeeds and writes its manifest. Retain and rotate these copies independently. No recurring job is installed.
 
 For recovery, prepare a separate empty database and empty private media folders using the same application release, APP_KEY and plan configuration. Migrate the empty database. Copy the archive into storage/backups and run php artisan leaves:restore archive_20261228 before opening the site to traffic. Verify account counts, family trees, books, attachments and admin access before switching over. Restore refuses populated application tables and existing media. The encrypted archive covers accounts, family records, books, audit history and referenced media. Environment settings, session data, reset links, caches and jobs are excluded.
+
+## Phase 6 membership sandbox
+
+Guests see the public home page and plan comparison. Account shows usage, display name, reminder preferences, in-app notifications and PDF test invoices. The admin dashboard separates simulated payments from membership counts. Production checkout is disabled. No recurring charge or real invoice is generated.
+
+### Testing payment links
+
+1. Use a separate local, testing or staging environment with a dedicated database. Keep BILLING_MODE=off in production. Set BILLING_MODE=test, FAMILY_PRICE_PAISE to a test amount in paise (for example 29900 for INR 299), RAZORPAY_TEST_KEY_ID, RAZORPAY_TEST_KEY_SECRET and RAZORPAY_TEST_WEBHOOK_SECRET in the server environment. Never commit these values. Use a separate webhook secret.
+2. In the Razorpay test dashboard, send payment_link.paid events to the HTTPS URL /billing/razorpay on this installation. Refresh cached configuration. Use the Account button and return to Account after completing the hosted test checkout. Refresh after the webhook arrives.
+3. A valid captured test payment grants 30 days from the later of the current time or the existing expiry. Renewals require a new manual payment. Existing administrator-granted Family plans have no expiry. Test payment links are reused for up to 30 minutes and are restricted to the rzp.io host. Use a separate sandbox database and never promote test entitlements into production.
+4. Run php artisan schedule:run every minute from the hosting scheduler for daily expiry processing and reminders. The same checks run on authenticated requests. The account inbox shows the most recent 30 notifications. Expiry returns the account to Starter without deleting its archive.
+
+Deploy by installing locked dependencies, rebuilding frontend assets, applying migrations and refreshing caches. Back up first. Archive format 2 now includes purchases and notifications. Restore older archives with their matching release before upgrading. Refunds, automatic debits, payment reconciliation and live tax invoices remain outside this sandbox.

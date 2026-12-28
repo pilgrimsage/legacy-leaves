@@ -31,6 +31,7 @@ class AdminController extends Controller
 
         return Inertia::render('Admin', [
             'search' => $search, 'users' => $users, 'plans' => config('plans'),
+            'billing' => ['family' => User::where('plan', 'family')->count(), 'expiring' => User::whereBetween('plan_until', [now(), now()->addDays(7)])->count(), 'transactions' => DB::table('purchases')->whereNotNull('paid_at')->count(), 'volume' => (int) DB::table('purchases')->whereNotNull('paid_at')->sum('amount')],
             'totals' => ['accounts' => User::count(), 'suspended' => User::where('suspended', true)->count(), 'trees' => DB::table('family_trees')->count(), 'bytes' => DB::table('people')->sum('file_bytes') + DB::table('keepsakes')->sum('file_bytes')],
             'events' => DB::table('audit_events')->latest('id')->simplePaginate(20, ['*'], 'log')->withQueryString(),
         ]);
@@ -43,6 +44,7 @@ class AdminController extends Controller
             $user = User::lockForUpdate()->findOrFail($id);
             abort_if($user->is_admin, 403);
             if ($user->plan !== $data['plan']) {
+                $user->plan_until = null;
                 Audit::record('Plan.'.$user->plan.'.'.$data['plan'], $id);
             }
             if ($user->suspended !== (bool) $data['suspended']) {

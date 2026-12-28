@@ -26,6 +26,12 @@ type Event = {
     created_at: string;
 };
 const props = defineProps<{
+    billing: {
+        family: number;
+        expiring: number;
+        transactions: number;
+        volume: number;
+    };
     totals: {
         accounts: number;
         suspended: number;
@@ -84,6 +90,15 @@ const size = (bytes: number) => (bytes / 1048576).toFixed(2) + " MB";
             <small>{{ key === "bytes" ? "Media" : key }}</small>
             <h2>{{ key === "bytes" ? size(value) : value }}</h2>
         </div>
+    </div>
+    <h2>Memberships</h2>
+    <p>
+        {{ billing.family }} Family accounts · {{ billing.expiring }} expiring
+        within seven days
+    </p>
+    <div style="margin-bottom: 32px">
+        Sandbox · {{ billing.transactions }} test payments · INR
+        {{ (billing.volume / 100).toFixed(2) }} simulated
     </div>
     <h2>Accounts</h2>
     <form @submit.prevent="router.get('/admin', { search })">

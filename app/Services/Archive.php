@@ -10,7 +10,7 @@ use Throwable;
 
 class Archive
 {
-    private const TABLES = ['users', 'family_trees', 'people', 'relationships', 'memories', 'keepsakes', 'audit_events'];
+    private const TABLES = ['users', 'family_trees', 'people', 'relationships', 'memories', 'keepsakes', 'audit_events', 'purchases', 'account_alerts'];
 
     private function root(string $name): string
     {
@@ -47,7 +47,7 @@ class Archive
         if (file_exists($root) || ! mkdir($root, 0700, true)) {
             throw new RuntimeException('Choose a new archive name.');
         }
-        $manifest = ['snapshot' => bin2hex(random_bytes(16)), 'version' => 1, 'counts' => [], 'media' => 0];
+        $manifest = ['snapshot' => bin2hex(random_bytes(16)), 'version' => 2, 'counts' => [], 'media' => 0];
         DB::transaction(function () use ($root, &$manifest) {
             foreach (self::TABLES as $table) {
                 $count = 0;
@@ -82,7 +82,7 @@ class Archive
             throw new RuntimeException('Incomplete or missing archive.');
         }
         $manifest = json_decode(Crypt::decryptString(file_get_contents("$root/manifest")), true, 512, JSON_THROW_ON_ERROR);
-        if ($manifest['version'] !== 1 || array_keys($manifest['counts']) !== self::TABLES) {
+        if ($manifest['version'] !== 2 || array_keys($manifest['counts']) !== self::TABLES) {
             throw new RuntimeException('Unsupported archive.');
         }
         $disk = Storage::disk('local');
