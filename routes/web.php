@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\HistoryController;
@@ -9,7 +10,7 @@ use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TreeController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/trees');
+Route::get('/', [BillingController::class, 'home']);
 Route::middleware('guest')->group(function () {
     Route::inertia('/login', 'Auth', ['register' => false])->name('login');
     Route::inertia('/register', 'Auth', ['register' => true]);
@@ -64,4 +65,15 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified', 'can:administer'])->group(function () {
     Route::get('/admin', [AdminController::class, 'index']);
     Route::post('/admin/users/{id}', [AdminController::class, 'update'])->whereNumber('id');
+});
+
+Route::controller(BillingController::class)->group(function () {
+    Route::post('/billing/razorpay', 'webhook');
+    Route::middleware(['auth', 'verified'])->group(function () {
+        Route::get('/account', 'account');
+        Route::post('/account', 'settings');
+        Route::post('/account/read', 'read');
+        Route::post('/account/checkout', 'checkout')->middleware('throttle:5,1');
+        Route::get('/account/invoices/{id}', 'invoice')->whereNumber('id');
+    });
 });

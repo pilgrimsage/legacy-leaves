@@ -16,6 +16,8 @@ const page = usePage<{
                 <path fill="#bd763e" d="M24 34Q24 22 38 22Q37 34 24 34" /></svg
             >Legacy Leaves</Link
         >
+        <Link v-if="page.props.account" href="/account">Account</Link>
+        <Link v-else-if="page.url === '/'" href="/login">Sign in</Link>
         <Link v-if="page.props.account?.is_admin" href="/admin">Admin</Link>
         <Link
             v-if="page.props.account"

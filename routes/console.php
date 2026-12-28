@@ -3,7 +3,9 @@
 use App\Models\User;
 use App\Services\Archive;
 use App\Services\Audit;
+use App\Services\Subscriptions;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('leaves:admin {email} {--revoke}', function () {
     $user = User::where('email', $this->argument('email'))->firstOrFail();
@@ -27,3 +29,7 @@ Artisan::command('leaves:restore {name}', function (Archive $archive) {
     $archive->restore($this->argument('name'));
     $this->info('Archive restored.');
 })->purpose('Restore into an empty installation');
+
+Schedule::call(function () {
+    User::where('plan_until', '<=', now()->addDays(7))->eachById(fn ($user) => Subscriptions::refresh($user));
+})->daily()->name('subscription-reminders');
