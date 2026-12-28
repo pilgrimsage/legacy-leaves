@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'description'])]
 class FamilyTree extends Model
 {
+    public function links(): HasMany
+    {
+        return $this->hasMany(Relationship::class);
+    }
+
     public function people(): HasMany
     {
         return $this->hasMany(Person::class);

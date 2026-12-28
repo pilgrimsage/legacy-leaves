@@ -27,7 +27,9 @@ class TreeController extends Controller
     public function show(Request $request, int $tree)
     {
         return Inertia::render('Tree', [
-            'tree' => $request->user()->trees()->with('people')->findOrFail($tree),
+            'tree' => $request->user()->trees()->with(['people', 'links'])->findOrFail($tree),
+            'remote' => (bool) config('family.endpoint'),
+            'proposal' => $request->session()->get('proposal.'.$tree),
         ]);
     }
 
