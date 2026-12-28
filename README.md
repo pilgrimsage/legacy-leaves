@@ -43,3 +43,15 @@ Run `php artisan test` with the default test configuration, which uses SQLite in
 Serve only public/ over HTTPS. Set APP_ENV=production, APP_DEBUG=false, APP_URL to the HTTPS origin and SESSION_SECURE_COOKIE=true. Keep a stable secret APP_KEY. Install production dependencies with `composer install --no-dev --optimize-autoloader`, deploy the compiled public/build directory and allow PHP to write to storage and bootstrap/cache. Back up existing databases before running `php artisan migrate --force`. Run `php artisan optimize` after configuration.
 
 The public repository must never contain personal family data, database backups or .env credentials.
+
+## Book Studio
+
+Open Book Studio from the tree or family history. Each tree has one saved edition. Before the first save, the studio starts with all included entries in timeline order. Afterwards, add newly eligible entries from the available list. Move chapters and items using drag and drop or the arrow buttons. Save the edition before leaving the page. Preview and download use the same server-generated A4 PDF.
+
+Choose Woodland, Heritage or Midnight, set a title and subtitle, and optionally use a gallery photo from an eligible entry as the cover. The cover is independent of the contents list. Withdrawing an entry in Family history removes it and its cover photo from subsequent exports. PDF attachments stay in the archive. A family diagram shows the selected person and immediate relatives from the current tree, even when their own stories are excluded.
+
+Draft biography uses the selected profile’s name, birth year and biography. If the optional AI provider is enabled these fields are sent to it when you request a draft. Otherwise the studio uses a local text template. Review the draft, confirm and save to include the text in the book. Saved biographies are independent copies. Editing or removing a profile biography does not update the book text.
+
+### Upgrading from Phase 3
+
+Enable PHP GD with JPEG, PNG and WebP support alongside the existing XML and mbstring extensions. Back up the database and private storage. Run composer install --no-dev --optimize-autoloader, npm ci, npm run build, php artisan migrate --force and refresh Laravel caches. Ensure PHP can write to its temporary directory. PDF exports run synchronously and are returned privately without saving a public copy. Large books can require additional PHP memory and time. The editor accepts up to 300 items. Export images are limited to 25 megapixels each and resized to a maximum edge of 1100 pixels. Check the preview for font coverage before distributing a book.

@@ -89,6 +89,9 @@ function label(id: number) {
     <h1>{{ tree.name }}</h1>
     <div style="margin-bottom: 20px">
         <Link :href="base + '/history'">Family history →</Link>
+        <Link style="margin-left: 20px" :href="base + '/book'"
+            >Book Studio</Link
+        >
     </div>
     <p v-if="tree.description">{{ tree.description }}</p>
     <template v-if="tree.people.length">

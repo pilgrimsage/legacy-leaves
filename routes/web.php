@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\SessionController;
@@ -37,4 +38,11 @@ Route::middleware('auth')->prefix('trees/{tree}')->whereNumber('tree')->controll
     Route::post('history/{memory?}', 'save')->whereNumber('memory');
     Route::get('history/{memory}/files/{file}', 'file')->whereNumber(['memory', 'file']);
     Route::delete('history/{memory}/{file?}', 'remove')->whereNumber(['memory', 'file']);
+});
+
+Route::middleware('auth')->prefix('trees/{tree}/book')->whereNumber('tree')->controller(BookController::class)->group(function () {
+    Route::get('/', 'studio')->name('studio');
+    Route::post('/', 'save');
+    Route::get('pdf', 'pdf')->middleware('throttle:12,1');
+    Route::post('biography/{person}', 'biography')->whereNumber('person')->middleware('throttle:10,1');
 });
