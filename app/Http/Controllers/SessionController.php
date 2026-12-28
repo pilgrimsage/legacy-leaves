@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -16,7 +17,9 @@ class SessionController extends Controller
             'email' => ['required', 'email', 'max:254', 'unique:users'],
             'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed'],
         ]);
-        Auth::login(User::create($data));
+        $user = User::create($data);
+        Auth::login($user);
+        event(new Registered($user));
         $request->session()->regenerate();
 
         return to_route('trees');
@@ -28,7 +31,7 @@ class SessionController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
-        if (! Auth::attempt($credentials)) {
+        if (! Auth::attempt($credentials + ['suspended' => false])) {
             throw ValidationException::withMessages(['email' => 'Check your email and password.']);
         }
         $request->session()->regenerate();

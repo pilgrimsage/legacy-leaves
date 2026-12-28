@@ -29,3 +29,4 @@ Thumbs.db
 .env.*
 !.env.example
 *.sqlite*
+/storage/backups/

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FamilyTree;
+use App\Services\Usage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -49,7 +50,9 @@ class HistoryController extends Controller
         $paths = [];
         try {
             DB::transaction(function () use ($request, $family, $data, $memory, &$paths) {
-                $family = $request->user()->trees()->lockForUpdate()->findOrFail($family->id);
+                $user = Usage::lock($request->user());
+                Usage::check($user, 'bytes', collect($request->file('uploads', []))->sum(fn ($file) => $file->getSize()));
+                $family = $user->trees()->lockForUpdate()->findOrFail($family->id);
                 $entry = $memory !== null ? $family->memories()->findOrFail($memory) : $family->memories()->make();
                 $this->checkMembers($family, $data, $memory);
                 $entry->fill($data)->save();
@@ -57,7 +60,7 @@ class HistoryController extends Controller
                     $path = $upload->store('history', 'local');
                     abort_unless($path, 500);
                     $paths[] = $path;
-                    $entry->files()->create(['path' => $path, 'is_image' => str_starts_with($upload->getMimeType(), 'image/')]);
+                    $entry->files()->create(['file_bytes' => $upload->getSize(), 'path' => $path, 'is_image' => str_starts_with($upload->getMimeType(), 'image/')]);
                 }
             });
         } catch (Throwable $e) {

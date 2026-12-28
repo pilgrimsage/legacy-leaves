@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Link, usePage } from "@inertiajs/vue3";
-const page = usePage<{ account: { name: string } | null }>();
+const page = usePage<{
+    account: { name: string; is_admin: boolean } | null;
+    notice?: string;
+}>();
 </script>
 <template>
     <header>
@@ -13,6 +16,7 @@ const page = usePage<{ account: { name: string } | null }>();
                 <path fill="#bd763e" d="M24 34Q24 22 38 22Q37 34 24 34" /></svg
             >Legacy Leaves</Link
         >
+        <Link v-if="page.props.account?.is_admin" href="/admin">Admin</Link>
         <Link
             v-if="page.props.account"
             as="button"
@@ -22,5 +26,17 @@ const page = usePage<{ account: { name: string } | null }>();
             >Sign out</Link
         >
     </header>
-    <main><slot /></main>
+    <main>
+        <p role="status" v-if="page.props.notice">{{ page.props.notice }}</p>
+        <slot />
+    </main>
 </template>
+
+<style scoped>
+header {
+    flex-wrap: wrap;
+}
+.brand {
+    margin-right: auto;
+}
+</style>

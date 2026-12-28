@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Relationship;
 use App\Services\FamilySuggestion;
+use App\Services\Usage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -14,36 +15,47 @@ class FamilyController extends Controller
 {
     public function profile(Request $request, int $tree, int $person)
     {
-        $family = $request->user()->trees()->findOrFail($tree);
-        $member = $family->people()->findOrFail($person);
-        $data = $request->validate([
-            'name' => 'required|string|max:150',
-            'birth_year' => 'nullable|integer|between:1,'.now()->year,
-            'bio' => 'nullable|string|max:3000',
-            'photo' => 'nullable|file|image|mimes:jpeg,png,webp|max:3072|dimensions:max_width=5000,max_height=5000',
-            'remove' => 'boolean',
-        ]);
-        $dates = $family->memories()->where('person_id', $person)->whereIn('kind', ['birth', 'death'])->pluck('occurred', 'kind');
-        $year = $data['birth_year'] ?? null;
-        if (isset($dates['birth']) && (int) substr($dates['birth'], 0, 4) !== (int) $year) {
-            throw ValidationException::withMessages(['birth_year' => 'Edit the birth record in Family history first.']);
-        }
-        if (isset($dates['death']) && $year > (int) substr($dates['death'], 0, 4)) {
-            throw ValidationException::withMessages(['birth_year' => 'Birth cannot follow death.']);
-        }
-        $path = $request->file('photo')?->store('portraits', 'local');
-        abort_if($path === false, 500);
-        $old = $member->photo;
-        $member->name = $data['name'];
-        $member->birth_year = $data['birth_year'] ?? null;
-        $member->bio = $data['bio'] ?? null;
-        if ($path || $request->boolean('remove')) {
-            $member->photo = $path;
-        }
-        $member->save();
-        if ($old && $old !== $member->photo) {
-            Storage::disk('local')->delete($old);
-        }
+        DB::transaction(function () use ($request, $tree, $person) {
+            $user = Usage::lock($request->user());
+            $family = $user->trees()->findOrFail($tree);
+            $member = $family->people()->findOrFail($person);
+            $data = $request->validate([
+                'name' => 'required|string|max:150',
+                'birth_year' => 'nullable|integer|between:1,'.now()->year,
+                'bio' => 'nullable|string|max:3000',
+                'photo' => 'nullable|file|image|mimes:jpeg,png,webp|max:3072|dimensions:max_width=5000,max_height=5000',
+                'remove' => 'boolean',
+            ]);
+            $dates = $family->memories()->where('person_id', $person)->whereIn('kind', ['birth', 'death'])->pluck('occurred', 'kind');
+            $year = $data['birth_year'] ?? null;
+            if (isset($dates['birth']) && (int) substr($dates['birth'], 0, 4) !== (int) $year) {
+                throw ValidationException::withMessages(['birth_year' => 'Edit the birth record in Family history first.']);
+            }
+            if (isset($dates['death']) && $year > (int) substr($dates['death'], 0, 4)) {
+                throw ValidationException::withMessages(['birth_year' => 'Birth cannot follow death.']);
+            }
+            if ($request->hasFile('photo')) {
+                $size = $request->file('photo')->getSize();
+                Usage::check($user, 'bytes', $size - $member->file_bytes);
+                $member->file_bytes = $size;
+            } elseif ($request->boolean('remove')) {
+                $member->file_bytes = 0;
+            }
+            $path = $request->file('photo')?->store('portraits', 'local');
+            abort_if($path === false, 500);
+            $old = $member->photo;
+            $member->name = $data['name'];
+            $member->birth_year = $data['birth_year'] ?? null;
+            $member->bio = $data['bio'] ?? null;
+            if ($path || $request->boolean('remove')) {
+                $member->photo = $path;
+            }
+            $member->save();
+            if ($old && $old !== $member->photo) {
+                DB::afterCommit(fn () => Storage::disk('local')->delete($old));
+            }
+
+        });
 
         return to_route('tree', $tree);
     }
@@ -109,7 +121,9 @@ class FamilyController extends Controller
         }
         $request->session()->forget("review.$tree");
         DB::transaction(function () use ($request, $tree, $service, $pending, $error) {
+            $user = Usage::lock($request->user());
             $family = $request->user()->trees()->lockForUpdate()->findOrFail($tree);
+            Usage::check($user, 'people', (int) ! $pending['source']['id'] + (int) ! $pending['target']['id']);
             foreach (['source', 'target'] as $key) {
                 $person = $pending[$key];
                 if ($service->matchPerson($family, $person['name']) !== $person) {

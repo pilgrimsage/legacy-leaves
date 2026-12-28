@@ -11,7 +11,8 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'account' => $request->user()?->only('name'),
+            'account' => $request->user()?->only('name', 'is_admin'),
+            'notice' => $request->session()->get('notice'),
         ];
     }
 }

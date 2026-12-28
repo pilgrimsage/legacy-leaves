@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from "@inertiajs/vue3";
 defineProps<{
+    usage: {
+        plan: string;
+        trees: number;
+        people: number;
+        bytes: number;
+        limits: { trees: number; people: number; storage_mb: number };
+    };
     trees: {
         id: number;
         name: string;
@@ -14,6 +21,13 @@ const form = useForm({ name: "", description: "" });
     <Head title="My family trees" />
     <small>Private collection</small>
     <h1>My family trees</h1>
+    <div>
+        {{ usage.plan.toUpperCase() }} · {{ usage.trees }} /
+        {{ usage.limits.trees }} trees · {{ usage.people }} /
+        {{ usage.limits.people }} people ·
+        {{ (usage.bytes / 1048576).toFixed(2) }} /
+        {{ usage.limits.storage_mb }} MB
+    </div>
     <section>
         <div>
             <p v-if="!trees.length">
