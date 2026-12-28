@@ -40,6 +40,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('account_alerts');
         Schema::dropIfExists('purchases');
+        Schema::table('users', fn (Blueprint $table) => $table->dropIndex(['plan_until']));
         Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['plan_until', 'reminders']));
     }
 };
