@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Usage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class TreeController extends Controller
@@ -10,16 +12,23 @@ class TreeController extends Controller
     public function index(Request $request)
     {
         return Inertia::render('Trees', [
+            'usage' => Usage::summary($request->user()),
             'trees' => $request->user()->trees()->withCount('people')->latest('id')->get(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $tree = $request->user()->trees()->create($request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:600'],
-        ]));
+        $tree = DB::transaction(function () use ($request) {
+            $user = Usage::lock($request->user());
+            Usage::check($user, 'trees', 1);
+
+            return $user->trees()->create($request->validate([
+                'name' => ['required', 'string', 'max:120'],
+                'description' => ['nullable', 'string', 'max:600'],
+            ]));
+
+        });
 
         return to_route('tree', $tree->id);
     }
@@ -35,11 +44,16 @@ class TreeController extends Controller
 
     public function addPerson(Request $request, int $tree)
     {
-        $family = $request->user()->trees()->findOrFail($tree);
-        $family->people()->create($request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'birth_year' => ['nullable', 'integer', 'between:1,'.now()->year],
-        ]));
+        DB::transaction(function () use ($request, $tree) {
+            $user = Usage::lock($request->user());
+            $family = $user->trees()->findOrFail($tree);
+            Usage::check($user, 'people', 1);
+            $family->people()->create($request->validate([
+                'name' => ['required', 'string', 'max:150'],
+                'birth_year' => ['nullable', 'integer', 'between:1,'.now()->year],
+            ]));
+
+        });
 
         return to_route('tree', $tree);
     }

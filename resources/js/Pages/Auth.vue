@@ -72,6 +72,9 @@ function submit() {
             <Link :href="register ? '/login' : '/register'">{{
                 register ? "Already registered? Sign in" : "Create an account"
             }}</Link>
+            <Link v-if="!register" href="/forgot-password"
+                >Forgot password?</Link
+            >
         </form>
     </section>
 </template>

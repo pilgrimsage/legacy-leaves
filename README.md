@@ -55,3 +55,27 @@ Draft biography uses the selected profile’s name, birth year and biography. If
 ### Upgrading from Phase 3
 
 Enable PHP GD with JPEG, PNG and WebP support alongside the existing XML and mbstring extensions. Back up the database and private storage. Run composer install --no-dev --optimize-autoloader, npm ci, npm run build, php artisan migrate --force and refresh Laravel caches. Ensure PHP can write to its temporary directory. PDF exports run synchronously and are returned privately without saving a public copy. Large books can require additional PHP memory and time. The editor accepts up to 300 items. Export images are limited to 25 megapixels each and resized to a maximum edge of 1100 pixels. Check the preview for font coverage before distributing a book.
+
+## Phase 5 operations
+
+Run the application behind HTTPS with the document root set to public/. Use PHP 8.3 or 8.4 with GD, XML, mbstring and PDO MySQL, Composer 2, MySQL 8 and Node 22.12+ for builds. Keep private media and the application key across deployments. Configure a working mail transport before enabling this release. Existing unverified accounts will need to use Resend verification email. In local development the log mailer writes the links to storage/logs/laravel.log.
+
+### Deploy an upgrade
+
+1. Back up the database and private files using your hosting provider before the first Phase 5 migration. Confirm that the backup can be restored.
+2. Set APP_ENV=production, APP_DEBUG=false, APP_URL to the public HTTPS origin, SESSION_DRIVER=database, SESSION_SECURE_COOKIE=true and SESSION_ENCRYPT=true in the server environment. Keep APP_KEY stable. Configure DB_CONNECTION=mysql, database credentials and authenticated SMTP or another supported transport. Set MAIL_FROM_ADDRESS to a verified sender. Keep secrets out of Git.
+3. Put the old release in maintenance mode and pause writes. Install the new release with composer install --no-dev --optimize-autoloader and deploy assets built by npm ci and npm run build. Mount existing private media before migrating so existing file sizes can be counted.
+4. Run php artisan config:clear, php artisan migrate --force and php artisan optimize. Allow PHP to write to storage and bootstrap/cache. Run php artisan up. Check /up and test registration, verification and password recovery with a real mailbox.
+5. After the intended administrator has verified their email, run php artisan leaves:admin owner@example.com with their actual email from SSH. Revoke access with the same command plus --revoke. No default admin account is created.
+
+### Account controls
+
+The /admin page provides account search, usage, plan changes, suspension and a paginated audit log. Administrator access does not grant access to other users’ private trees. Suspension and password reset remove database sessions. The audit log records account activity, role and plan changes, and model changes using identifiers and action names.
+
+Plans are assigned manually. No payment gateway, recurring billing or automatic renewals are configured. Adjust config/plans.php and rebuild the configuration cache to change allowances. Starter defaults to 3 trees, 300 people and 100 MiB. Family defaults to 20 trees, 5,000 people and 2,048 MiB. Storage counts portraits and history attachments. Downgrades keep existing content and prevent new usage beyond the limits.
+
+### Backup and disaster recovery
+
+Use a maintenance window with web and background writes paused. Run php artisan leaves:backup archive_20261228 with a unique name. Copy the entire storage/backups/archive_20261228 directory to private off-host storage. Preserve APP_KEY separately. An archive is complete only after the command succeeds and writes its manifest. Retain and rotate these copies independently. No recurring job is installed.
+
+For recovery, prepare a separate empty database and empty private media folders using the same application release, APP_KEY and plan configuration. Migrate the empty database. Copy the archive into storage/backups and run php artisan leaves:restore archive_20261228 before opening the site to traffic. Verify account counts, family trees, books, attachments and admin access before switching over. Restore refuses populated application tables and existing media. The encrypted archive covers accounts, family records, books, audit history and referenced media. Environment settings, session data, reset links, caches and jobs are excluded.
