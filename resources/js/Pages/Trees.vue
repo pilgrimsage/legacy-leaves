@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from "@inertiajs/vue3";
 defineProps<{
+    invitations: {
+        id: number;
+        accepted_at: string | null;
+        expires_at: string;
+        name: string;
+        sender: string;
+    }[];
     usage: {
         plan: string;
         trees: number;
@@ -27,6 +34,19 @@ const form = useForm({ name: "", description: "" });
         {{ usage.limits.people }} people ·
         {{ (usage.bytes / 1048576).toFixed(2) }} /
         {{ usage.limits.storage_mb }} MB
+    </div>
+    <div v-if="invitations.length" class="card">
+        <h2>Shared with me</h2>
+        <article v-for="i in invitations" :key="i.id" style="flex-wrap: wrap">
+            <div>
+                {{ i.name }} · {{ i.sender }}<br />Read only until
+                {{ i.expires_at }} UTC
+            </div>
+            <Link v-if="i.accepted_at" :href="'/shared/' + i.id">View tree</Link
+            ><Link v-else as="button" method="post" :href="'/shared/' + i.id"
+                >Accept invitation</Link
+            >
+        </article>
     </div>
     <section>
         <div>

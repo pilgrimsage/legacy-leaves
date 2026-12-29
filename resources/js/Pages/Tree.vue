@@ -88,6 +88,9 @@ function label(id: number) {
     <Link href="/trees">← My family trees</Link>
     <h1>{{ tree.name }}</h1>
     <div style="margin-bottom: 20px">
+        <Link :href="base + '/tools'" style="margin-right: 20px"
+            >Import &amp; share</Link
+        >
         <Link :href="base + '/history'">Family history →</Link>
         <Link style="margin-left: 20px" :href="base + '/book'"
             >Book Studio</Link
