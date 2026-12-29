@@ -92,3 +92,24 @@ Guests see the public home page and plan comparison. Account shows usage, displa
 4. Run php artisan schedule:run every minute from the hosting scheduler for daily expiry processing and reminders. The same checks run on authenticated requests. The account inbox shows the most recent 30 notifications. Expiry returns the account to Starter without deleting its archive.
 
 Deploy by installing locked dependencies, rebuilding frontend assets, applying migrations and refreshing caches. Back up first. Archive format 2 now includes purchases and notifications. Restore older archives with their matching release before upgrading. Refunds, automatic debits, payment reconciliation and live tax invoices remain outside this sandbox.
+
+## Phase 7 transfers and sharing
+
+Open a tree and select Import & share. Owners can preview one file or copy the member graph from another tree on their own account. Preview lasts 15 minutes. The source remains intact. A transfer copies names, birth years and parent or spouse links. Stories, descriptions, photos, files, biography text, billing data, permissions and book settings stay in their original tree.
+
+### Formats
+
+- CSV accepts UTF-8 comma-separated values. The public template is at /family-template.csv. Replace the examples before importing. Excel accepts one .xlsx worksheet with literal values and the same headers. Convert legacy .xls files to .xlsx first.
+- Use name and optionally id, birth_year, parent_ids and spouse_ids. Use unique text IDs and separate multiple references with semicolons. Without an id column, IDs start at 1 on the first data row. Every reference must resolve inside the batch.
+- GEDCOM support is a subset. UTF-8 .ged and .gedcom input reads INDI names, simple birth years or exact day-month-year dates, and FAM partner and child references. Paired partners map to a spouse link. Export writes a GEDCOM 7 graph with reciprocal pointers. Partner slots are structural and do not record gender. Dates are reduced to years. Unsupported tags, including notes, citations, media, death events and approximate dates, are omitted. Retain original files.
+- Files are limited to 2 MiB. Excel expanded size is capped at 12 MB. Each transfer accepts up to 300 people and 900 source relationships, subject to plan allowances. Large exports may exceed these import limits.
+
+Possible duplicate names are compared without case and extra whitespace. Choose a separate person, a matching existing profile or an earlier matching source row. Reusing a person retains that person's details. Confirm after reviewing the proposed links. Invalid relationships roll back the whole batch. The History tab lists the most recent 30 transfers. Undo removes only the latest batch's additions and is blocked when later tree changes would make that unsafe. This is transfer recovery, not general version history.
+
+### Reader invitations
+
+Select up to 500 people and enter the recipient's account email. Invites are delivered inside My family trees when the matching user verifies their email. No email is sent. The recipient must accept the invitation. The owner sets a 1–90 day expiry and can revoke access earlier. Readers see the tree name, selected names, links between them and optionally birth years. Later changes to the selected profiles are reflected on reload. New people are excluded. Revocation stops further requests but cannot retract data already viewed.
+
+### Upgrade
+
+Back up the existing installation. Enable the PHP ZIP extension for both CLI and web requests. Install locked dependencies with Composer, run npm ci and npm run build, apply php artisan migrate --force and refresh caches. Use server-side sessions for previews. Archive version 3 includes invitations and transfer history. Restore version 2 backups with the previous release before upgrading.

@@ -1,0 +1,4 @@
+id,name,birth_year,parent_ids,spouse_ids
+1,Example A,1950,,2
+2,Example B,1952,,
+3,Example C,1980,1;2,

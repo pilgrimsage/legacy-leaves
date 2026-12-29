@@ -7,6 +7,8 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\FamilyController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\SharingController;
+use App\Http\Controllers\TransferController;
 use App\Http\Controllers\TreeController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,5 +77,22 @@ Route::controller(BillingController::class)->group(function () {
         Route::post('/account/read', 'read');
         Route::post('/account/checkout', 'checkout')->middleware('throttle:5,1');
         Route::get('/account/invoices/{id}', 'invoice')->whereNumber('id');
+    });
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::prefix('trees/{tree}/tools')->whereNumber('tree')->controller(TransferController::class)->group(function () {
+        Route::get('/', 'index')->name('tools');
+        Route::get('export', 'export');
+        Route::post('preview', 'preview')->middleware('throttle:10,1');
+        Route::delete('preview', 'cancel');
+        Route::post('apply', 'apply');
+        Route::post('undo/{change}', 'undo')->whereNumber('change');
+    });
+    Route::controller(SharingController::class)->group(function () {
+        Route::post('trees/{tree}/invite', 'invite')->whereNumber('tree')->middleware('throttle:15,1');
+        Route::delete('trees/{tree}/invite/{invite}', 'revoke')->whereNumber(['tree', 'invite']);
+        Route::post('shared/{invite}', 'accept')->whereNumber('invite');
+        Route::get('shared/{invite}', 'view')->whereNumber('invite')->name('shared');
     });
 });

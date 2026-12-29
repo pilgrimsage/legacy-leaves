@@ -14,47 +14,72 @@ class Relationship extends Model
     // Call inside a transaction after locking the owning tree.
     public static function connect(FamilyTree $tree, int $source, int $target, string $kind): void
     {
-        if ($source === $target) {
-            self::reject('Choose two different people.');
+        self::connectMany($tree, [[$kind, $source, $target]], false);
+    }
+
+    // Validate the final graph before inserting any of the proposed edges.
+    public static function connectMany(FamilyTree $tree, array $links, bool $skipDuplicates = true): array
+    {
+        if (! $links) {
+            return [];
         }
-        if ($kind === 'child') {
-            [$source,$target] = [$target, $source];
-            $kind = 'parent';
-        }
-        if ($kind === 'spouse' && $source > $target) {
-            [$source,$target] = [$target, $source];
-        }
-        if ($tree->people()->whereKey([$source, $target])->count() !== 2) {
-            self::reject('Both members must belong to this tree.');
-        }
-        $children = [];
-        $couples = [];
+        $members = array_fill_keys($tree->people()->pluck('id')->all(), true);
+        $known = $children = $couples = $pending = [];
         foreach ($tree->links()->get() as $link) {
             $a = (int) $link->source;
             $b = (int) $link->target;
-            if ($a === $source && $b === $target && $kind === $link->kind) {
-                self::reject('This relationship already exists.');
-            }
+            $known[$link->kind][$a][$b] = true;
             if ($link->kind === 'parent') {
                 $children[$a][] = $b;
             } else {
                 $couples[] = [$a, $b];
             }
         }
-        if ($kind === 'parent') {
-            $children[$source][] = $target;
-            if (self::reachable($children, $target, $source)) {
-                self::reject('This would make someone their own ancestor.');
+        foreach ($links as [$kind,$source,$target]) {
+            if (! in_array($kind, ['parent', 'child', 'spouse'], true)) {
+                self::reject('Unknown relationship.');
             }
-        } else {
-            $couples[] = [$source, $target];
+            if ($source === $target) {
+                self::reject('Choose two different people.');
+            }
+            if (! isset($members[$source],$members[$target])) {
+                self::reject('Both members must belong to this tree.');
+            }
+            if ($kind === 'child') {
+                [$source,$target] = [$target, $source];
+                $kind = 'parent';
+            }
+            if ($kind === 'spouse' && $source > $target) {
+                [$source,$target] = [$target, $source];
+            }
+            if (isset($known[$kind][$source][$target])) {
+                if ($skipDuplicates) {
+                    continue;
+                }
+                self::reject('This relationship already exists.');
+            }
+            $known[$kind][$source][$target] = true;
+            if ($kind === 'parent') {
+                if (self::reachable($children, $target, $source)) {
+                    self::reject('This would make someone their own ancestor.');
+                }
+                $children[$source][] = $target;
+            } else {
+                $couples[] = [$source, $target];
+            }
+            $pending[] = compact('source', 'target', 'kind');
         }
         foreach ($couples as [$a,$b]) {
             if (self::reachable($children, $a, $b) || self::reachable($children, $b, $a)) {
                 self::reject('Spouses cannot be ancestors of each other.');
             }
         }
-        $tree->links()->create(compact('source', 'target', 'kind'));
+        $ids = [];
+        foreach ($pending as $link) {
+            $ids[] = $tree->links()->create($link)->id;
+        }
+
+        return $ids;
     }
 
     private static function reachable(array $children, int $start, int $end): bool

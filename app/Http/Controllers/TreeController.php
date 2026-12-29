@@ -12,6 +12,7 @@ class TreeController extends Controller
     public function index(Request $request)
     {
         return Inertia::render('Trees', [
+            'invitations' => SharingController::inbox($request->user()),
             'usage' => Usage::summary($request->user()),
             'trees' => $request->user()->trees()->withCount('people')->latest('id')->get(),
         ]);
